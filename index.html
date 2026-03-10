@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equivalence Test Dashboard</title>
+    <style>
+        /* =============================================
+           GLOBAL STYLES
+           ============================================= */
+        :root {
+            --primary:    #1a56db;
+            --primary-lt: #e8eefb;
+            --success:    #16a34a;
+            --success-bg: #dcfce7;
+            --danger:     #dc2626;
+            --danger-bg:  #fee2e2;
+            --gray-50:    #f9fafb;
+            --gray-100:   #f3f4f6;
+            --gray-200:   #e5e7eb;
+            --gray-300:   #d1d5db;
+            --gray-500:   #6b7280;
+            --gray-700:   #374151;
+            --gray-900:   #111827;
+            --radius:     10px;
+            --shadow:     0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+            --shadow-lg:  0 4px 14px rgba(0,0,0,.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--gray-100);
+            color: var(--gray-900);
+            min-height: 100vh;
+        }
+
+        /* =============================================
+           HEADER
+           ============================================= */
+        .header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #1a56db 100%);
+            color: #fff;
+            padding: 24px 32px;
+            box-shadow: var(--shadow-lg);
+        }
+        .header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }
+        .header p  { font-size: 0.9rem; opacity: .82; margin-top: 4px; }
+
+        /* =============================================
+           LAYOUT
+           ============================================= */
+        .container {
+            max-width: 1120px;
+            margin: 28px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+
+        /* =============================================
+           CARDS
+           ============================================= */
+        .card {
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gray-700);
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        /* =============================================
+           INPUT PANEL
+           ============================================= */
+        .input-group { margin-bottom: 16px; }
+        .input-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 5px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,86,219,.15);
+        }
+        .input-group input.input-error {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(220,38,38,.12);
+        }
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--gray-500);
+            margin: 18px 0 8px;
+        }
+        .section-label:first-child { margin-top: 0; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s, transform .1s;
+        }
+        .btn:active { transform: scale(.97); }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            width: 100%;
+            margin-top: 6px;
+        }
+        .btn-primary:hover { background: #1848b9; }
+        .btn-reset {
+            background: var(--gray-200);
+            color: var(--gray-700);
+            width: 100%;
+            margin-top: 8px;
+        }
+        .btn-reset:hover { background: var(--gray-300); }
+
+        /* =============================================
+           RIGHT COLUMN
+           ============================================= */
+        .right-col { display: flex; flex-direction: column; gap: 20px; }
+
+        /* Conclusion banner */
+        .conclusion {
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background .3s, color .3s;
+        }
+        .conclusion.neutral  { background: var(--gray-100);   color: var(--gray-500); }
+        .conclusion.pass     { background: var(--success-bg);  color: var(--success);  }
+        .conclusion.fail     { background: var(--danger-bg);   color: var(--danger);   }
+        .conclusion .icon    { font-size: 1.3rem; }
+
+        /* Parameter chips */
+        .params-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.82rem;
+        }
+        .chip {
+            background: var(--gray-100);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+        .chip span { font-weight: 400; color: var(--gray-500); }
+
+        /* Canvas wrapper */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            background: #fff;
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            font-size: 0.8rem;
+            color: var(--gray-700);
+            padding-top: 6px;
+        }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-swatch {
+            width: 18px; height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .legend-line {
+            width: 22px; height: 0;
+            border-top: 2.5px dashed;
+            flex-shrink: 0;
+        }
+
+        /* Validation error message */
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 4px;
+            min-height: 1.1em;
+        }
+
+        /* =============================================
+           RESPONSIVE
+           ============================================= */
+        @media (max-width: 820px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<div class="header">
+    <h1>Equivalence Test Dashboard</h1>
+    <p>Visualize equivalence acceptance criteria vs. confidence intervals for comparability studies</p>
+</div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<div class="container">
+
+    <!-- LEFT: Input Panel -->
+    <div class="card">
+        <div class="card-title">Input Parameters</div>
+
+        <div class="section-label">Equivalence Acceptance Criteria (EAC)</div>
+        <div class="input-row">
+            <div class="input-group">
+                <label for="eacLo">Lower Bound</label>
+                <input type="number" id="eacLo" value="-2.5" step="any">
+            </div>
+            <div class="input-group">
+                <label for="eacHi">Upper Bound</label>
+                <input type="number" id="eacHi" value="2.5" step="any">
+            </div>
+        </div>
+
+        <div class="section-label">90% Confidence Interval</div>
+        <div class="input-row">
+            <div class="input-group">
+                <label for="ciLo">Lower Bound</label>
+                <input type="number" id="ciLo" value="-1.2" step="any">
+            </div>
+            <div class="input-group">
+                <label for="ciHi">Upper Bound</label>
+                <input type="number" id="ciHi" value="0.8" step="any">
+            </div>
+        </div>
+
+        <div class="section-label">Mean Difference</div>
+        <div class="input-group">
+            <label for="meanDiff">Test − Reference</label>
+            <input type="number" id="meanDiff" value="-0.2" step="any">
+        </div>
+
+        <div class="error-msg" id="errorMsg"></div>
+
+        <button class="btn btn-primary" id="btnGenerate">
+            ▶&nbsp; Generate Plot
+        </button>
+        <button class="btn btn-reset" id="btnReset">
+            ↺&nbsp; Reset Defaults
+        </button>
+    </div>
+
+    <!-- RIGHT: Output -->
+    <div class="right-col">
+
+        <!-- Conclusion -->
+        <div class="conclusion neutral" id="conclusion">
+            <span class="icon">📊</span>
+            <span>Enter parameters and click <strong>Generate Plot</strong></span>
+        </div>
+
+        <!-- Param chips -->
+        <div class="params-bar" id="paramsBar"></div>
+
+        <!-- Plot -->
+        <div class="card">
+            <div class="card-title">Equivalence Plot</div>
+            <div class="canvas-wrapper">
+                <canvas id="plotCanvas" width="1400" height="500"></canvas>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend" style="margin-top:14px;">
+                <div class="legend-item">
+                    <div class="legend-swatch" style="background:rgba(34,197,94,.18); border:1.5px solid #16a34a;"></div>
+                    Equivalence Region
+                </div>
+                <div class="legend-item">
+                    <div class="legend-line" style="border-color:#dc2626;"></div>
+                    EAC Bounds
+                </div>
+                <div class="legend-item">
+                    <div class="legend-swatch" style="background:rgba(26,86,219,.7); border-radius:3px;"></div>
+                    90% CI
+                </div>
+                <div class="legend-item">
+                    <div class="legend-swatch" style="background:#111827; width:10px; height:10px; clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);"></div>
+                    Mean Difference
+                </div>
+                <div class="legend-item">
+                    <div class="legend-line" style="border-color:#9ca3af; border-top-style:dotted;"></div>
+                    Zero Reference
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script>
+(function () {
+    // ----- DOM refs -----
+    const elEacLo   = document.getElementById('eacLo');
+    const elEacHi   = document.getElementById('eacHi');
+    const elCiLo    = document.getElementById('ciLo');
+    const elCiHi    = document.getElementById('ciHi');
+    const elMean    = document.getElementById('meanDiff');
+    const elError   = document.getElementById('errorMsg');
+    const elConc    = document.getElementById('conclusion');
+    const elParams  = document.getElementById('paramsBar');
+    const canvas    = document.getElementById('plotCanvas');
+    const ctx       = canvas.getContext('2d');
+
+    const DEFAULTS = { eacLo: -2.5, eacHi: 2.5, ciLo: -1.2, ciHi: 0.8, mean: -0.2 };
+
+    // ----- Helpers -----
+    function clearErrors() {
+        elError.textContent = '';
+        [elEacLo, elEacHi, elCiLo, elCiHi, elMean].forEach(e => e.classList.remove('input-error'));
+    }
+
+    function showError(msg, fields) {
+        elError.textContent = msg;
+        fields.forEach(f => f.classList.add('input-error'));
+    }
+
+    function validate() {
+        clearErrors();
+        const v = {
+            eacLo: parseFloat(elEacLo.value),
+            eacHi: parseFloat(elEacHi.value),
+            ciLo:  parseFloat(elCiLo.value),
+            ciHi:  parseFloat(elCiHi.value),
+            mean:  parseFloat(elMean.value)
+        };
+        if (Object.values(v).some(isNaN)) {
+            showError('All fields are required.', [elEacLo, elEacHi, elCiLo, elCiHi, elMean].filter(e => e.value === '' || isNaN(parseFloat(e.value))));
+            return null;
+        }
+        if (v.eacLo >= v.eacHi) { showError('Lower EAC must be less than Upper EAC.', [elEacLo, elEacHi]); return null; }
+        if (v.ciLo >= v.ciHi)   { showError('Lower CI must be less than Upper CI.', [elCiLo, elCiHi]); return null; }
+        if (v.mean < v.ciLo || v.mean > v.ciHi) { showError('Mean must fall within the CI range.', [elMean]); return null; }
+        return v;
+    }
+
+    // ----- Drawing -----
+    function drawPlot(v) {
+        const W = canvas.width, H = canvas.height;
+        const pad = { top: 60, bottom: 70, left: 70, right: 70 };
+
+        const allVals = [v.eacLo, v.eacHi, v.ciLo, v.ciHi, v.mean];
+        const dMin = Math.min(...allVals), dMax = Math.max(...allVals);
+        const span = (dMax - dMin) || 1;
+        const pMin = dMin - span * 0.4, pMax = dMax + span * 0.4;
+
+        const xScale = (val) => pad.left + (val - pMin) / (pMax - pMin) * (W - pad.left - pad.right);
+        const plotL = pad.left, plotR = W - pad.right, plotT = pad.top, plotB = H - pad.bottom;
+        const midY = (plotT + plotB) / 2;
+        const barH = 56;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // ---- background ----
+        ctx.fillStyle = '#fafbfc';
+        ctx.fillRect(plotL, plotT, plotR - plotL, plotB - plotT);
+
+        // ---- EAC shaded region ----
+        ctx.fillStyle = 'rgba(34,197,94,.12)';
+        ctx.fillRect(xScale(v.eacLo), plotT, xScale(v.eacHi) - xScale(v.eacLo), plotB - plotT);
+
+        // ---- Grid / axis ----
+        ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
+        const nTicks = 8;
+        for (let i = 0; i <= nTicks; i++) {
+            const val = pMin + (pMax - pMin) * i / nTicks;
+            const x = xScale(val);
+            ctx.beginPath(); ctx.moveTo(x, plotT); ctx.lineTo(x, plotB); ctx.stroke();
+            ctx.fillStyle = '#6b7280'; ctx.font = '22px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(val.toFixed(2), x, plotB + 28);
+        }
+
+        // axis label
+        ctx.fillStyle = '#374151'; ctx.font = '600 22px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Difference (Test − Reference)', (plotL + plotR) / 2, H - 10);
+
+        // ---- Zero reference ----
+        if (pMin <= 0 && pMax >= 0) {
+            ctx.save();
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(xScale(0), plotT); ctx.lineTo(xScale(0), plotB); ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = '#9ca3af'; ctx.font = '20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('0', xScale(0), plotB + 28);
+        }
+
+        // ---- EAC boundary lines ----
+        ctx.save();
+        ctx.setLineDash([10, 6]);
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+        [v.eacLo, v.eacHi].forEach(val => {
+            const x = xScale(val);
+            ctx.beginPath(); ctx.moveTo(x, plotT); ctx.lineTo(x, plotB); ctx.stroke();
+        });
+        ctx.restore();
+
+        // EAC labels
+        ctx.fillStyle = '#dc2626'; ctx.font = '700 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('EAC Lower', xScale(v.eacLo), plotT - 28);
+        ctx.fillText(v.eacLo.toString(), xScale(v.eacLo), plotT - 8);
+        ctx.fillText('EAC Upper', xScale(v.eacHi), plotT - 28);
+        ctx.fillText(v.eacHi.toString(), xScale(v.eacHi), plotT - 8);
+
+        // ---- 90% CI bar ----
+        const ciL = xScale(v.ciLo), ciR = xScale(v.ciHi);
+        // bar fill
+        ctx.fillStyle = 'rgba(26,86,219,.55)';
+        roundRect(ctx, ciL, midY - barH / 2, ciR - ciL, barH, 6);
+        ctx.fill();
+        // bar outline
+        ctx.strokeStyle = '#1a56db'; ctx.lineWidth = 2.5;
+        roundRect(ctx, ciL, midY - barH / 2, ciR - ciL, barH, 6);
+        ctx.stroke();
+
+        // CI center line
+        ctx.strokeStyle = '#1a56db'; ctx.lineWidth = 2.5;
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(ciL, midY); ctx.lineTo(ciR, midY); ctx.stroke();
+
+        // CI whiskers
+        const wh = barH / 2 + 10;
+        ctx.lineWidth = 3;
+        [ciL, ciR].forEach(x => {
+            ctx.beginPath(); ctx.moveTo(x, midY - wh); ctx.lineTo(x, midY + wh); ctx.stroke();
+        });
+
+        // CI labels
+        ctx.fillStyle = '#1a56db'; ctx.font = '700 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(v.ciLo.toString(), ciL, midY + barH / 2 + 36);
+        ctx.fillText(v.ciHi.toString(), ciR, midY + barH / 2 + 36);
+
+        // ---- Mean diamond ----
+        const mx = xScale(v.mean);
+        const dw = 14, dh = 22;
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.moveTo(mx, midY - dh);
+        ctx.lineTo(mx + dw, midY);
+        ctx.lineTo(mx, midY + dh);
+        ctx.lineTo(mx - dw, midY);
+        ctx.closePath();
+        ctx.fill();
+
+        // white center dot
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(mx, midY, 3.5, 0, Math.PI * 2); ctx.fill();
+
+        // mean label
+        ctx.fillStyle = '#111827'; ctx.font = '700 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Mean = ' + v.mean.toString(), mx, midY - barH / 2 - 28);
+
+        // ---- Plot border ----
+        ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(plotL, plotT, plotR - plotL, plotB - plotT);
+    }
+
+    // Rounded rectangle helper
+    function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    // ----- Update conclusion & params -----
+    function updateUI(v) {
+        const equiv = v.ciLo >= v.eacLo && v.ciHi <= v.eacHi;
+        elConc.className = 'conclusion ' + (equiv ? 'pass' : 'fail');
+        elConc.innerHTML = equiv
+            ? '<span class="icon">✅</span><span>EQUIVALENT — 90% CI is entirely within EAC bounds</span>'
+            : '<span class="icon">❌</span><span>NOT EQUIVALENT — 90% CI extends beyond EAC bounds</span>';
+
+        elParams.innerHTML =
+            `<div class="chip"><span>EAC: </span>[${v.eacLo}, ${v.eacHi}]</div>` +
+            `<div class="chip"><span>90% CI: </span>[${v.ciLo}, ${v.ciHi}]</div>` +
+            `<div class="chip"><span>Mean Diff: </span>${v.mean}</div>`;
+    }
+
+    // ----- Draw initial placeholder -----
+    function drawPlaceholder() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#f3f4f6'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#9ca3af'; ctx.font = '26px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Enter parameters and click  ▶ Generate Plot', W / 2, H / 2);
+        elConc.className = 'conclusion neutral';
+        elConc.innerHTML = '<span class="icon">📊</span><span>Enter parameters and click <strong>Generate Plot</strong></span>';
+        elParams.innerHTML = '';
+    }
+
+    drawPlaceholder();
+
+    // ----- Events -----
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+        const v = validate();
+        if (!v) return;
+        updateUI(v);
+        drawPlot(v);
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+        elEacLo.value  = DEFAULTS.eacLo;
+        elEacHi.value  = DEFAULTS.eacHi;
+        elCiLo.value   = DEFAULTS.ciLo;
+        elCiHi.value   = DEFAULTS.ciHi;
+        elMean.value   = DEFAULTS.mean;
+        clearErrors();
+        drawPlaceholder();
+    });
+
+    // Allow Enter key to trigger plot
+    [elEacLo, elEacHi, elCiLo, elCiHi, elMean].forEach(el => {
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('btnGenerate').click();
+        });
+    });
+})();
+</script>
+</body>
+</html>
